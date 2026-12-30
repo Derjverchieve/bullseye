@@ -13,6 +13,7 @@ mod definitions;
 mod drives;
 mod duration;
 mod filters;
+mod guard;
 mod handler;
 #[cfg(test)]
 mod hub;

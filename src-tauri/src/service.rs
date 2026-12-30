@@ -131,6 +131,7 @@ fn start_engine(for_real: bool) -> Result<mpsc::Receiver<Shutdown>, String> {
     let slot = Arc::new(AppSlot::new(for_real));
     if for_real {
         watchdog::spawn_supervisor(sessions.clone(), slot.clone());
+        crate::guard::spawn(sessions.clone());
         wake::spawn_process_watch(sessions.clone());
     }
     let (quit, quit_rx) = mpsc::channel();
