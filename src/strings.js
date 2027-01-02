@@ -314,7 +314,7 @@ window.STRINGS = {
     delay: {
       label: "Delay", // reviewed
       field: "Time to wait before unlocking is possible", // reviewed
-      helper: "Maximum 24h", // reviewed
+      helper: "Maximum 3 days", // reviewed
       describe: "Delay unlock by {delay}", // reviewed
       confirmHeading: "Start {name} locked by a delay?", // reviewed
       confirmBody: "Stopping takes {delay} after requesting it", // reviewed

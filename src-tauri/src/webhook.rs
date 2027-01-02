@@ -22,6 +22,9 @@ use crate::sync::LockExt;
 /// The shortest time between two requests: a minute.
 pub const MIN_INTERVAL: u64 = 60;
 const TIMEOUT: Duration = Duration::from_secs(10);
+/// How often a webhook on this computer is asked, whatever its interval: it costs next to nothing,
+/// and the sites should close soon after its answer changes.
+const LOCAL_INTERVAL: u64 = 5;
 /// How much of an answer is read: a body longer than this is cut (and so does not equal anything).
 const MAX_BODY: u64 = 64 * 1024;
 /// A webhook nobody has asked about for this long is not polled any more.
@@ -218,13 +221,18 @@ fn start_poller() {
     });
 }
 
+fn poll_every(hook: &Hook) -> Duration {
+    let local = hook.url.starts_with("http://127.0.0.1:");
+    Duration::from_secs(if local { LOCAL_INTERVAL } else { hook.interval })
+}
+
 /// Asks the web about every webhook that is due, one after another (each takes 10 s at most).
 fn poll_due() {
     let due: Vec<(String, Hook)> = {
         let mut all = registry().locked();
         all.retain(|_, entry| entry.asked.elapsed() <= IDLE);
         all.iter()
-            .filter(|(_, entry)| entry.polled.is_none_or(|at| at.elapsed() >= Duration::from_secs(entry.hook.interval)))
+            .filter(|(_, entry)| entry.polled.is_none_or(|at| at.elapsed() >= poll_every(&entry.hook)))
             .map(|(key, entry)| (key.clone(), entry.hook.clone()))
             .collect()
     };

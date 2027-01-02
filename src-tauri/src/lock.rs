@@ -17,8 +17,8 @@ const MAX_TEXT: usize = 1000;
 /// The longest random text, in characters.
 pub const MAX_RANDOM: u32 = 1000;
 
-/// The longest wait of a delay lock, as long as the unlock delay can be.
-const MAX_DELAY: Duration = Duration::from_secs(24 * 3600);
+/// The longest wait of a delay lock: 3 days.
+const MAX_DELAY: Duration = Duration::from_secs(3 * 24 * 3600);
 
 /// What a timed lock's value is: how long it lasts, or when it ends.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -142,7 +142,7 @@ impl Lock {
             Lock::Delay { delay } => {
                 let wait = duration::parse(delay)?.ok_or("Enter how long stopping the session takes, e.g. 2h 30m")?;
                 if wait > MAX_DELAY {
-                    return Err("Stopping can take at most 24 hours".into());
+                    return Err("Stopping can take at most 3 days".into());
                 }
                 Ok(Some(wait))
             }
@@ -235,7 +235,8 @@ mod tests {
         assert_eq!(delayed.delay(), Ok(Some(Duration::from_secs(3600))));
         assert!(delayed.check().is_ok() && delayed.has_settings());
         assert!(Lock::Delay { delay: "".into() }.check().is_err());
-        assert!(Lock::Delay { delay: "2d".into() }.check().is_err());
+        assert!(Lock::Delay { delay: "3d".into() }.check().is_ok());
+        assert!(Lock::Delay { delay: "4d".into() }.check().is_err());
         assert_eq!(delayed.duration(), Ok(None));
     }
 

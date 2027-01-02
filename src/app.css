@@ -265,3 +265,8 @@ cds-overflow-menu-body[open][flipped]::after { inset-inline: auto 0; }
 .running-programs cds-contained-list { max-block-size: 20rem; overflow-y: auto; }
 /* The programs' names line up with the label or heading above them: the list reaches out by its rows' padding. */
 .program-picker > cds-contained-list, .running-programs cds-contained-list { margin-inline: calc(-1 * var(--cds-spacing-05)); }
+
+/* Anki gate: no unlocking in Settings. */
+.gate-removed {
+  display: none !important;
+}

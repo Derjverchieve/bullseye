@@ -730,6 +730,11 @@ fn answer(context: &Context, caller: u32, request: Request) -> (Response, Option
         Request::AbortStop { id } => (done(sessions.abort_stop(&id)), None),
         Request::TakeBreak { id } => (done(sessions.take_break(&id)), None),
         Request::EndBreak { id } => (done(sessions.end_break(&id)), None),
+        // Anki gate: nothing unlocks everything at once; each session ends only by its own lock.
+        // (Kept under test, so that the tests of the unlocking code still run.)
+        Request::Unlock | Request::UnlockWith { .. } | Request::AskForUnlock if !cfg!(test) => {
+            (done(Err("Unlocking was removed: each session ends only by its own lock".into())), None)
+        }
         Request::Unlock => (done(unlock(context)), None),
         Request::UnlockWith { password, text } => (done(unlock_with(context, password.as_deref(), text.as_deref())), None),
         Request::SetUnlockWay { way } => (done(set_unlock_way(context, way, false)), None),
